@@ -158,7 +158,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
 <script>
 (function(){
-  const KEY='wa_state_v4';
+  const KEY='wa_state_v5';
   const DEFAULT_MSG='Сәлеметсіз бе, {аты}!\n\nБұл — ортақ хабарлама үлгісі. Мұнда өз мәтініңізді жазыңыз.\n\nҚұрметпен,\nСіздің атыңыз';
   const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 
@@ -318,7 +318,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   $('plusBtn').addEventListener('click',()=>{
     const f=$('addForm'); f.hidden=!f.hidden;
     $('plusBtn').setAttribute('aria-expanded',String(!f.hidden));
-    if(!f.hidden) $('newName').focus();
+    if(!f.hidden) $('newName'].focus();
   });
   $('addBtn').addEventListener('click',add);
   [$('newName'),$('newPhone')].forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter') add(); }));
