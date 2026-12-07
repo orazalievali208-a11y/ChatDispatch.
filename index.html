@@ -312,11 +312,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
   $('bulkBtn').addEventListener('click',()=>{
     const next=pending()[0]; if(!next) return;
-    openWA(next); render();
+    openWA(next); render();ss
   });
   $('selAll').addEventListener('change',e=>{
     group().people.forEach(p=>e.target.checked?selected.add(p.id):selected.delete(p.id)); render();
-  });
+  });ыы
 
   function add(){
     const n=$('newName').value.trim(), ph=$('newPhone').value.trim();
