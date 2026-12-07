@@ -21,8 +21,9 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe 
 .wrap{max-width:880px;margin:0 auto;padding:28px 16px 60px}
 header{margin-bottom:18px}
 h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+header p{margin:0;color:var(--muted)}
 .card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);
-  border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:visible}
+  border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
 .card h2{font-size:17px;margin:0 0 12px;font-weight:600}
 textarea,input[type=text],input:not([type]),input[type=tel]{font:inherit;color:var(--text);background:rgba(127,127,127,.08);border:1px solid var(--line);border-radius:14px;
   padding:12px 14px;width:100%;outline:none;transition:border-color .15s, box-shadow .15s}
@@ -43,13 +44,13 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .tab:hover{color:var(--text)}
 .tab.active{background:var(--green);border-color:var(--green);color:#fff}
 .tab.add{background:transparent;border-style:dashed;color:var(--green-d)}
-.tabrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;position:relative}
+.tabrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
 .tabrow .tabs{flex:1;min-width:0;margin-bottom:0}
 .menuwrap{position:relative;flex:none}
-.dots{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:22px;line-height:1;display:grid;place-items:center}
+.dots{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:22px;line-height:1}
 .dots:hover{background:rgba(127,127,127,.2)}
-.menu{position:absolute;right:0;top:46px;z-index:999;min-width:210px;padding:6px;border-radius:16px;
-  background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.menu{position:absolute;right:0;top:46px;z-index:20;min-width:210px;padding:6px;border-radius:16px;
+  background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
 .menu[hidden]{display:none}
 .menu button{background:transparent;color:var(--text);text-align:left;border-radius:10px;padding:10px 12px;font-weight:500}
 .menu button:hover{background:rgba(127,127,127,.14)}
@@ -129,7 +130,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
   <section class="card">
     <div class="bar">
-      <h2 style="margin:0">Контактілер</h2>
+      <h2 style="margin:0">Контакты</h2>
       <div class="barright">
         <div class="progress" id="progress"></div>
         <button class="plus" id="plusBtn" aria-label="Контакт қосу" aria-expanded="false">+</button>
@@ -158,7 +159,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
 <script>
 (function(){
-  const KEY='wa_state_v5';
+  const KEY='wa_state_v2';
+  const OLD_MSG='wa_msg_v1', OLD_LIST='wa_list_v1';
   const DEFAULT_MSG='Сәлеметсіз бе, {аты}!\n\nБұл — ортақ хабарлама үлгісі. Мұнда өз мәтініңізді жазыңыз.\n\nҚұрметпен,\nСіздің атыңыз';
   const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 
@@ -179,7 +181,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     try{
       const s=localStorage.getItem(KEY);
       if(s){ state=JSON.parse(s); }
-      else{ state=defaults(); }
+      else{
+        state=defaults();
+        const ol=localStorage.getItem(OLD_LIST);
+        if(ol){ state.groups[0].people=JSON.parse(ol);
+          const om=localStorage.getItem(OLD_MSG); if(om!==null) state.groups[0].msg=om; }
+      }
     }catch(e){ state=defaults(); }
     if(!state.groups||!state.groups.length) state=defaults();
     if(!state.groups.some(g=>g.id===state.active)) state.active=state.groups[0].id;
@@ -254,6 +261,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     p.sent=true; selected.delete(p.id); save();
   }
 
+  // Топтар
   $('tabs').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
     if(b.id==='addGroup'){
@@ -263,8 +271,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     }else{ state.active=+b.dataset.id; }
     selected.clear(); editingId=null; save(); render();
   });
-
   const menu=$('groupMenu'), menuBtn=$('menuBtn');
+
   menuBtn.addEventListener('click',e=>{
     e.stopPropagation();
     menu.hidden=!menu.hidden; menuBtn.setAttribute('aria-expanded',String(!menu.hidden));
@@ -284,6 +292,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     state.active=state.groups[0].id; selected.clear(); save(); render();
   });
 
+  // Тізім әрекеттері
   list.addEventListener('click',e=>{
     const el=e.target.closest('[data-a]'); if(!el) return;
     const li=el.closest('.row'), g=group(), p=g.people.find(x=>x.id==li.dataset.id); if(!p) return;
@@ -318,7 +327,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   $('plusBtn').addEventListener('click',()=>{
     const f=$('addForm'); f.hidden=!f.hidden;
     $('plusBtn').setAttribute('aria-expanded',String(!f.hidden));
-    if(!f.hidden) $('newName'].focus();
+    if(!f.hidden) $('newName').focus();
   });
   $('addBtn').addEventListener('click',add);
   [$('newName'),$('newPhone')].forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter') add(); }));
