@@ -29,6 +29,8 @@ textarea,input[type=text],input:not([type]),input[type=tel]{font:inherit;color:v
   padding:12px 14px;width:100%;outline:none;transition:border-color .15s, box-shadow .15s}
 textarea{min-height:160px;resize:vertical;line-height:1.5}
 textarea:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(37,165,90,.18)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.hint code{background:var(--green-soft);padding:1px 6px;border-radius:6px;color:var(--green-d)}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .08s, background .15s, opacity .15s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -67,6 +69,9 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .barright{display:flex;align-items:center;gap:12px}
 .plus{width:38px;height:38px;padding:0;border-radius:50%;background:var(--green);color:#fff;font-size:24px;line-height:1;transition:transform .2s, background .15s}
 .plus:hover{background:var(--green-d)}
+.selbar{padding:8px 12px}
+.selbar label.small-label{font-size:13px;gap:6px}
+.selbar .small-label input[type=checkbox]{width:16px;height:16px}
 .small{padding:6px 12px;font-size:13px;font-weight:500}
 .plus[aria-expanded="true"]{transform:rotate(45deg)}
 
@@ -312,17 +317,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
   $('bulkBtn').addEventListener('click',()=>{
     const next=pending()[0]; if(!next) return;
-    openWA(next); render();ss
+    openWA(next); render();
   });
   $('selAll').addEventListener('change',e=>{
     group().people.forEach(p=>e.target.checked?selected.add(p.id):selected.delete(p.id)); render();
-  });ыы
+  });
 
   function add(){
     const n=$('newName').value.trim(), ph=$('newPhone').value.trim();
     if(!n||digits(ph).length<7){ alert('Аты мен дұрыс телефон нөмірін енгізіңіз.'); return; }
     group().people.push({id:uid(),name:n,phone:ph,sent:false});
-    $('newName').value=''; $('newPhone').value=''; $('newName'].focus(); save(); render();
+    $('newName').value=''; $('newPhone').value=''; $('newName').focus(); save(); render();
   }
   $('plusBtn').addEventListener('click',()=>{
     const f=$('addForm'); f.hidden=!f.hidden;
